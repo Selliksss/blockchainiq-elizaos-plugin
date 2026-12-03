@@ -34,10 +34,18 @@ export const PAY_TO_BASE = "0x617dA9383fbA67e86137BC4924b8b7E400fB7C9e";
 export interface PaymentProof {
   /** The settlement transaction hash on Base. This is what a claim quotes. */
   transaction: string;
+  /** The address that paid, as the facilitator reports it. */
   payer: string;
+  /** The CAIP-2 network that settled, e.g. eip155:8453. */
   network: string;
-  amount: string;
-  asset: string;
+  /**
+   * The amount settled, when the facilitator reports one. The `exact` scheme
+   * settles the authorized amount, so this is often absent; it is present for
+   * `upto`, where the settled amount can differ from the authorized maximum.
+   */
+  amount: string | null;
+  /** The token settled in, when reported. */
+  asset: string | null;
 }
 
 export interface PaidResult<T = unknown> {
@@ -113,8 +121,8 @@ export async function paidCall<T = unknown>(
       transaction: String(decoded.transaction ?? decoded.txHash ?? ""),
       payer: String(decoded.payer ?? decoded.from ?? ""),
       network: String(decoded.network ?? ""),
-      amount: String(decoded.amount ?? ""),
-      asset: String(decoded.asset ?? ""),
+      amount: decoded.amount == null ? null : String(decoded.amount),
+      asset: decoded.asset == null ? null : String(decoded.asset),
     };
     if (proof.network && !proof.network.includes("8453") && baseOnlyGuard(proof.network)) {
       throw new Error(`Settlement came back on ${proof.network}, not Base.`);
@@ -132,5 +140,9 @@ export function baseOnlyGuard(network: string): boolean {
 /** A one-line, human-readable proof, for a log or a report. */
 export function formatProof(proof: PaymentProof | null): string {
   if (!proof) return "settled, but the response carried no proof header";
-  return `paid ${proof.amount || "?"} ${proof.asset || "USDC"} on ${proof.network} · tx ${proof.transaction}`;
+  // The `exact` scheme settles the authorized amount and the facilitator need not
+  // echo it, so the amount is only shown when it is actually reported.
+  const what = proof.amount ? `${proof.amount}${proof.asset ? ` ${proof.asset}` : ""}` : "the authorized amount";
+  const who = proof.payer ? ` from ${proof.payer}` : "";
+  return `paid ${what} on ${proof.network}${who} · tx ${proof.transaction}`;
 }
