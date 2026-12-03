@@ -1,0 +1,30 @@
+{
+  "name": "@blockchainiq/plugin-blockchainiq-x402",
+  "version": "0.1.0",
+  "description": "elizaOS plugin: buy Blockchain IQ crypto market data per call over the x402 standard (USDC on Base).",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "MIT",
+  "keywords": [
+    "elizaos",
+    "plugin",
+    "x402",
+    "agent-payments",
+    "blockchainiq"
+  ],
+  "dependencies": {
+    "@elizaos/core": "^2.0.5",
+    "@x402/evm": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.6.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  }
+}
